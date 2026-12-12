@@ -1,0 +1,33 @@
+# Render "Blueprint": lets you create the backend service from this file (New + > Blueprint).
+services:
+  - type: web
+    name: ciphervault-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers makes the real client IP visible behind Render's proxy (used by rate limiting and access logs)
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_BUCKET
+        value: ciphervault-private
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false       # paste your Supabase Session-pooler string in the Render dashboard
+      - key: CORS_ORIGINS
+        sync: false       # your Vercel URL, e.g. https://ciphervault.vercel.app
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: FILE_ENCRYPTION_KEY
+        generateValue: false
+        sync: false
